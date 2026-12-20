@@ -17,8 +17,7 @@ own or control, for your own use, including commercial work. Team features
 may be used with other people provided each person using the Software
 holds their own license.
 
-A free trial version records a limited number of meetings. A license key
-removes that limit. A key is for one person, who may use it on several
+Recording with the Software requires a license key. A key is for one person, who may use it on several
 devices they own or control; you may not share or publish it.
 
 ## 2. Restrictions

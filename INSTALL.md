@@ -57,7 +57,7 @@ meeting may be recording. Don't close it yourself.
 The silent install skips the page that normally shows it. Give them the link and
 these points, and install only after a clear yes:
 
-- The first 3 meetings are free. After that it needs a paid license key.
+- It needs a paid license key before it can record.
 - It records the microphone and everything the PC plays. The user must get any
   consent the law requires from the people on the call.
 - Audio stays on the PC. Transcript text and notes go to the AI the user picks

@@ -155,18 +155,24 @@ $e | Select-Object device, model, model_ready, model_state | ConvertTo-Json
 Allow 10 minutes for this command. `model_ready` true means it is done. If
 `model_state` is still `downloading`, run the block again later.
 
-## 8. Optional: use your playtest bugs in Claude Code
+## 8. Choose how summaries are made
 
-**Ask** in these words, so the user knows what they are choosing:
+NoteSlinger records and transcribes by itself. Turning a playtest into a summary
+and a bug list needs an AI. **Ask** in these words, so the user knows what they
+are choosing:
 
-> Do you want to ask Claude Code about your playtest bugs and meetings while you
-> work? For example: "What bugs came out of yesterday's playtest?" or "Mark that
-> bug as fixed." Claude Code could then read your meetings, transcripts and bugs,
-> and update the bugs, from any project on this PC. What it reads is sent to
-> Anthropic. NoteSlinger works fully without this, and you can add it later.
+> How should NoteSlinger write your summaries and bug lists?
+>
+> 1. **Connect Claude Code.** No API key. After a playtest you ask Claude Code to
+>    "write up my latest playtest". You can also ask it about your bugs while you
+>    work. It could read your meetings, transcripts and bugs, and update the bugs,
+>    from any project on this PC. What it reads is sent to Anthropic.
+> 2. **Use an API key** from ChatGPT, Gemini, Claude or another service.
+>    NoteSlinger then writes them itself, and that service may charge for use.
+> 3. **Decide later.** Recording and transcription work without it.
 
-If the user says no or isn't sure, skip this step. Tell them they can add it
-later by asking Claude Code to do step 8 of this guide. If they say yes:
+For 2 or 3, skip to step 9. Tell the user they can connect Claude Code later by
+asking it to do step 8 of this guide. For 1:
 
 ```powershell
 $app = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1A4A96-3B5E-4E4B-9B0C-2D9E6A51F0D3}_is1').InstallLocation
@@ -182,9 +188,12 @@ or `noteslinger` is already registered, say so and go on. To undo it:
 Say what was installed, which speech model it uses, and anything skipped. Then
 give them these steps, which only they can do:
 
-1. In NoteSlinger, open Settings, then AI. Pick ChatGPT, Gemini, Claude or
-   another service, paste an API key from it and press Check connection. That
-   service may charge for use. Recording and transcription work without it.
+1. In NoteSlinger, open Settings, then AI, and match their choice in step 8:
+   - **Claude Code:** pick Connect my AI app, then Claude. After a playtest, keep
+     NoteSlinger open, start a new Claude Code session and ask it to "write up my
+     latest playtest in NoteSlinger".
+   - **API key:** pick the service, paste a key from it and press Check connection.
+   - **Later:** nothing to do now.
 2. If they bought NoteSlinger, open Settings, then License, and paste the key.
 3. Press Start and say a few words to check the microphone.
 

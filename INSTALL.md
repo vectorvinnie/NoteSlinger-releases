@@ -155,11 +155,18 @@ $e | Select-Object device, model, model_ready, model_state | ConvertTo-Json
 Allow 10 minutes for this command. `model_ready` true means it is done. If
 `model_state` is still `downloading`, run the block again later.
 
-## 8. Optional: let Claude Code read NoteSlinger
+## 8. Optional: use your playtest bugs in Claude Code
 
-**Ask** whether the user wants this. It lets Claude Code list and update their
-bugs, and read meetings and transcripts, in any project. Whatever Claude reads
-is sent to Anthropic.
+**Ask** in these words, so the user knows what they are choosing:
+
+> Do you want to ask Claude Code about your playtest bugs and meetings while you
+> work? For example: "What bugs came out of yesterday's playtest?" or "Mark that
+> bug as fixed." Claude Code could then read your meetings, transcripts and bugs,
+> and update the bugs, from any project on this PC. What it reads is sent to
+> Anthropic. NoteSlinger works fully without this, and you can add it later.
+
+If the user says no or isn't sure, skip this step. Tell them they can add it
+later by asking Claude Code to do step 8 of this guide. If they say yes:
 
 ```powershell
 $app = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1A4A96-3B5E-4E4B-9B0C-2D9E6A51F0D3}_is1').InstallLocation

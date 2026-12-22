@@ -65,6 +65,10 @@ these points, and install only after a clear yes:
 
 ## 3. Download, check and install
 
+The installer is started through Windows Explorer on purpose. Windows gives
+programs started from inside the Claude desktop app a private copy of the user's
+settings, so an install started directly would be missing from Settings, Apps.
+
 ```powershell
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -80,11 +84,28 @@ if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '^CN=Vi
     throw "Signature check failed: $($sig.Status), $($sig.SignerCertificate.Subject)"
 }
 "Signed by: $($sig.SignerCertificate.Subject)"
-$p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait -PassThru
-if ($p.ExitCode -ne 0) { throw "Installer failed with exit code $($p.ExitCode)" }
-Remove-Item $dir -Recurse
+$run = Join-Path $dir 'install.cmd'
+Set-Content $run -Encoding Ascii -Value @(
+    '@echo off'
+    '"%~dp0NoteSlinger-Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER'
+    '>"%~dp0exit.txt" echo %ERRORLEVEL%'
+)
+Start-Process explorer.exe "`"$run`""
+$code = ''
+$until = (Get-Date).AddMinutes(5)
+while ($code -notmatch '\d' -and (Get-Date) -lt $until) {
+    Start-Sleep 1
+    $code = "$(Get-Content (Join-Path $dir 'exit.txt') -ErrorAction SilentlyContinue)"
+}
+if ($code -notmatch '\d') { throw 'The installer did not finish within 5 minutes.' }
+if ([int]$code -ne 0) { throw "Installer failed with exit code $code" }
+Start-Sleep 2
+Remove-Item $dir -Recurse -ErrorAction SilentlyContinue
 "Installed."
 ```
+
+A small black window may show while it installs. Allow 10 minutes for this
+command.
 
 If the signature check fails, stop. Don't run the file.
 
@@ -100,9 +121,13 @@ Exit code 0 and `PASS` mean it works. A `warn` on the GPU line is fine.
 
 ## 5. Open it
 
+This also goes through Windows Explorer. Opened directly from the Claude desktop
+app, NoteSlinger would save settings and recordings in a private folder, and they
+would seem to be gone the next time the user opens it from the Start menu.
+
 ```powershell
 $app = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1A4A96-3B5E-4E4B-9B0C-2D9E6A51F0D3}_is1').InstallLocation
-Start-Process (Join-Path $app 'NoteSlinger.exe')
+Start-Process explorer.exe "`"$(Join-Path $app 'NoteSlinger.exe')`""
 $s = $null
 foreach ($i in 1..60) {
     try { $s = Invoke-RestMethod 'http://127.0.0.1:8484/api/setup' -TimeoutSec 5; break }
@@ -113,7 +138,7 @@ $s | ConvertTo-Json -Depth 5
 ```
 
 Ask the user to leave the NoteSlinger window open. Closing it stops the downloads
-below.
+below. If it has to be opened again later, use this step or the Start menu.
 
 ## 6. Graphics card pack (NVIDIA only)
 
